@@ -1,0 +1,5 @@
+@model ApplicationUser
+@if (Model != null && Model.IsVerifiedAuthor)
+{
+    <i class="bi bi-patch-check-fill verified-badge" title="Verified author"></i>
+}

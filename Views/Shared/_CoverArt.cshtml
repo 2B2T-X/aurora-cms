@@ -1,0 +1,13 @@
+@model Post
+@{
+    var slug = Model.Category?.Slug ?? "default";
+}
+@if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl))
+{
+    <img src="@Model.CoverImageUrl" alt="@Model.Title" loading="lazy" />
+}
+else
+{
+    @Html.Raw(CoverArt.Render(slug, Model.Id))
+}
+<span class="file-tag">FILE: @CoverArt.FileId(slug, Model.Id, Model.CreatedAt)</span>

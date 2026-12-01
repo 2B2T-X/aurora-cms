@@ -1,0 +1,10 @@
+@model League
+@{
+    bool small = ViewBag.Small ?? false;
+    int count = ViewBag.PublishedCount ?? 0;
+}
+<span class="league-badge @(small ? "league-badge-sm" : "")"
+      style="background: linear-gradient(135deg, @Model.ColorStart, @Model.ColorEnd);"
+      title="@count published post@(count == 1 ? "" : "s")">
+    <i class="bi @Model.Icon"></i> @Model.Name
+</span>

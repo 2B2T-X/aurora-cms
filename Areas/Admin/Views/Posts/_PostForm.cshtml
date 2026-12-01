@@ -1,0 +1,68 @@
+@model PostFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<form asp-area="Admin" asp-controller="Posts" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger glass-panel border-0 small"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="glass-panel p-4 mb-4">
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Title">Title</label>
+                    <input asp-for="Title" class="form-control" placeholder="A compelling headline" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Excerpt">Excerpt</label>
+                    <input asp-for="Excerpt" class="form-control" placeholder="One or two sentences shown on the article card" />
+                    <span asp-validation-for="Excerpt" class="text-danger small"></span>
+                </div>
+                <div class="mb-1">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0" asp-for="Content">Content</label>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-ghost" data-format="bold" data-target="Content"><i class="bi bi-type-bold"></i></button>
+                            <button type="button" class="btn btn-ghost" data-format="italic" data-target="Content"><i class="bi bi-type-italic"></i></button>
+                        </div>
+                    </div>
+                    <textarea asp-for="Content" class="form-control" placeholder="Write your article. Leave a blank line between paragraphs. Use **bold** and *italic*."></textarea>
+                    <span asp-validation-for="Content" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass-panel p-4 mb-4">
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Status">Status</label>
+                    <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PostStatus>()"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="CategoryId">Category</label>
+                    <select asp-for="CategoryId" class="form-select" asp-items="Model.CategoryOptions">
+                        <option value="">— Select —</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="TagsCsv">Tags</label>
+                    <input asp-for="TagsCsv" class="form-control" placeholder="ai-ml, webdev, career" />
+                    <div class="form-text text-muted-soft">Comma-separated. New tags are created automatically.</div>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" asp-for="CoverImageUrl">Cover image URL (optional)</label>
+                    <input asp-for="CoverImageUrl" class="form-control" placeholder="https://…" />
+                    <div class="form-text text-muted-soft">Leave blank and Aurora draws a glowing cover for you.</div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-aurora"><i class="bi bi-check2-circle me-1"></i>@(isEdit ? "Save changes" : "Create post")</button>
+                <a asp-area="Admin" asp-controller="Posts" asp-action="Index" class="btn btn-ghost">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>

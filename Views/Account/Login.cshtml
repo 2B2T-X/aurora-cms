@@ -1,0 +1,42 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+<div class="auth-shell">
+    <div class="glass-panel auth-card">
+        <div class="text-center mb-4">
+            <div class="brand-mark d-inline-block mb-1">AURORA</div>
+            <p class="text-muted-soft small mb-0">Log in to publish, moderate or comment.</p>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger glass-panel border-0 small"></div>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label class="form-label" asp-for="Email">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="you@aurora.local" autocomplete="username" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Password">Password</label>
+                <input asp-for="Password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label class="form-check-label small text-secondary" asp-for="RememberMe">Remember me</label>
+            </div>
+            <button type="submit" class="btn btn-aurora w-100">Log in</button>
+        </form>
+
+        <div class="divider-soft my-4"></div>
+
+        <p class="small text-center mb-0">New here? <a asp-controller="Account" asp-action="Register">Create a reader account</a></p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    @await Html.PartialAsync("_TeamCreditsFull")
+</div>

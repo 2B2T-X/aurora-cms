@@ -1,0 +1,169 @@
+@model BlogIndexViewModel
+@{
+    ViewData["Title"] = "Home";
+    var showHero = string.IsNullOrWhiteSpace(Model.SearchTerm) && string.IsNullOrWhiteSpace(Model.ActiveCategorySlug) && Model.Page == 1;
+}
+
+@if (showHero)
+{
+    <section class="site-hero">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+        <div class="hero-grid-overlay"></div>
+
+        <div class="container position-relative text-center py-5">
+            <span class="badge-aurora mb-4"><i class="bi bi-stars"></i> Built for CSE (AI &amp; ML)</span>
+            <h1 class="site-hero-title mb-3">AURORA <span class="text-gradient">CMS</span></h1>
+            <p class="site-hero-sub mx-auto mb-4">
+                A modern publishing platform where readers, authors and admins each get exactly the tools they need —
+                write, publish, moderate and discover, all in one place.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                <a href="#feed" class="btn btn-aurora btn-lg"><i class="bi bi-compass me-1"></i> Start Reading</a>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <a asp-area="Admin" asp-controller="Posts" asp-action="ChooseTemplate" class="btn btn-ghost btn-lg"><i class="bi bi-pencil-square me-1"></i> Write a Post</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-ghost btn-lg"><i class="bi bi-person-plus me-1"></i> Join Aurora</a>
+                }
+            </div>
+
+            <div class="hero-stats-row">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">@Model.TotalPublishedPosts</div>
+                    <div class="hero-stat-label">Articles published</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">@Model.TotalAuthors</div>
+                    <div class="hero-stat-label">Active authors</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">@Model.TotalCategories</div>
+                    <div class="hero-stat-label">Categories</div>
+                </div>
+            </div>
+
+            <div class="scroll-cue-mini">
+                <span>SCROLL</span>
+                <i class="bi bi-chevron-down"></i>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="container py-4 py-lg-5" id="feed">
+
+    @if (Model.Featured != null)
+    {
+        var fCat = Model.Featured.Category?.Slug ?? "default";
+        <div class="hero-featured mb-5">
+            <div class="hero-bg cover-@fCat">@await Html.PartialAsync("_CoverArt", Model.Featured)</div>
+            <div class="hero-copy">
+                <span class="badge-aurora mb-3">Featured · @Model.Featured.Category?.Name</span>
+                <h1 class="display-6 fw-bold text-white mb-3" style="max-width:720px;">
+                    <a class="text-white text-decoration-none" asp-controller="Home" asp-action="Article" asp-route-slug="@Model.Featured.Slug">@Model.Featured.Title</a>
+                </h1>
+                <p class="text-white-50 mb-3" style="max-width:600px;">@Model.Featured.Excerpt</p>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="avatar-circle" style="background:@Model.Featured.Author?.AvatarColor">@(Model.Featured.Author?.DisplayName?.Substring(0,1) ?? "A")</span>
+                    <div>
+                        <div class="text-white small fw-semibold">@Model.Featured.Author?.DisplayName @await Html.PartialAsync("_VerifiedBadge", Model.Featured.Author)</div>
+                        <div class="text-white-50 small">@Model.Featured.CreatedAt.ToString("MMM d, yyyy") · @Model.Featured.ViewCount.ToString("N0") views · @Model.Featured.Likes.Count likes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4 mb-0">
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                    {
+                        <text>Results for "@Model.SearchTerm"</text>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.ActiveCategorySlug))
+                    {
+                        <text>@Model.Categories.FirstOrDefault(c => c.Slug == Model.ActiveCategorySlug)?.Name</text>
+                    }
+                    else
+                    {
+                        <text>Latest Articles</text>
+                    }
+                </h2>
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.ActiveCategorySlug))
+                {
+                    <a asp-controller="Home" asp-action="Index" class="small text-muted-soft"><i class="bi bi-x-circle me-1"></i>Clear filters</a>
+                }
+            </div>
+
+            @if (!Model.Posts.Any())
+            {
+                <div class="glass-panel empty-state">
+                    <div class="empty-icon"><i class="bi bi-journal-x"></i></div>
+                    <h5>No articles found</h5>
+                    <p class="mb-0">Try a different search term or browse another category.</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var post in Model.Posts)
+                    {
+                        <div class="col-md-6">
+                            @await Html.PartialAsync("_PostCard", post)
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-5">
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.Page ? "active" : "")">
+                                    <a class="page-link" asp-controller="Home" asp-action="Index" asp-route-q="@Model.SearchTerm" asp-route-category="@Model.ActiveCategorySlug" asp-route-page="@i">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass-panel p-4 mb-4">
+                <h6 class="text-uppercase text-muted-soft small mb-3" style="letter-spacing:.08em;">Categories</h6>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <a class="d-flex justify-content-between align-items-center text-decoration-none py-1 @(cat.Slug == Model.ActiveCategorySlug ? "category-active" : "text-secondary")"
+                           asp-controller="Home" asp-action="Index" asp-route-category="@cat.Slug">
+                            <span><i class="bi bi-caret-right-fill me-2 small"></i>@cat.Name</span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            @if (Model.PopularTags.Any())
+            {
+                <div class="glass-panel p-4">
+                    <h6 class="text-uppercase text-muted-soft small mb-3" style="letter-spacing:.08em;">Popular tags</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var tag in Model.PopularTags)
+                        {
+                            <a class="badge-tag" asp-controller="Home" asp-action="Index" asp-route-q="@tag.Name">#@tag.Name</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

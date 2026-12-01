@@ -1,0 +1,51 @@
+@model List<AuroraCms.Areas.Admin.Controllers.CategoryRow>
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<h2 class="mb-4">Categories</h2>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="glass-panel p-4">
+            <h5 class="mb-3">Add category</h5>
+            <form asp-area="Admin" asp-controller="Categories" asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Culture" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description (optional)</label>
+                    <textarea name="description" class="form-control" style="min-height:90px;" placeholder="What this category covers"></textarea>
+                </div>
+                <button type="submit" class="btn btn-aurora w-100">Add category</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="glass-panel p-4">
+            <div class="table-responsive">
+                <table class="table admin-table mb-0 align-middle">
+                    <thead><tr><th>Name</th><th>Slug</th><th>Posts</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@row.Category.Name</td>
+                                <td class="small">@row.Category.Slug</td>
+                                <td>@row.PostCount</td>
+                                <td class="text-end">
+                                    <form asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@row.Category.Id" method="post" onsubmit="return confirm('Delete this category?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger-soft btn-sm"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

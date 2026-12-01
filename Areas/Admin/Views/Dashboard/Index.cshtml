@@ -1,0 +1,78 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Dashboard</h2>
+        <p class="text-muted-soft mb-0">A snapshot of everything happening on Aurora CMS.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Posts" asp-action="Create" class="btn btn-aurora"><i class="bi bi-plus-lg me-1"></i>New Post</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon mb-3" style="background:rgba(99,102,241,0.12);color:#4f46e5;"><i class="bi bi-files"></i></div>
+            <div class="stat-value">@Model.TotalPosts</div>
+            <div class="text-muted-soft small">Total posts</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon mb-3" style="background:rgba(5,150,105,0.12);color:#059669;"><i class="bi bi-broadcast"></i></div>
+            <div class="stat-value">@Model.PublishedPosts</div>
+            <div class="text-muted-soft small">Published</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon mb-3" style="background:rgba(180,83,9,0.12);color:#b45309;"><i class="bi bi-pencil-square"></i></div>
+            <div class="stat-value">@Model.DraftPosts</div>
+            <div class="text-muted-soft small">Drafts</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon mb-3" style="background:rgba(14,165,233,0.12);color:#0ea5e9;"><i class="bi bi-eye"></i></div>
+            <div class="stat-value">@Model.TotalViews.ToString("N0")</div>
+            <div class="text-muted-soft small">Total views</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="glass-panel p-4">
+            <h5 class="mb-3">Recent posts</h5>
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr><th>Title</th><th>Category</th><th>Author</th><th>Status</th><th>Views</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var post in Model.RecentPosts)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@post.Title</td>
+                                <td>@post.Category?.Name</td>
+                                <td>@post.Author?.DisplayName @await Html.PartialAsync("_VerifiedBadge", post.Author)</td>
+                                <td><span class="status-pill @(post.Status == PostStatus.Published ? "status-published" : "status-draft")">@post.Status</span></td>
+                                <td>@post.ViewCount.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100 d-flex flex-column">
+            <h5 class="mb-1"><i class="bi bi-chat-left-dots me-2"></i>Pending comments</h5>
+            <p class="stat-value my-2">@Model.PendingComments</p>
+            <p class="text-muted-soft small">Comments waiting for moderation before they go live on articles.</p>
+            <a asp-area="Admin" asp-controller="Comments" asp-action="Index" class="btn btn-ghost mt-auto">Review comments</a>
+        </div>
+    </div>
+</div>

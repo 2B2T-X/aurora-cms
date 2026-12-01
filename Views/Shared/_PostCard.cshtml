@@ -1,0 +1,39 @@
+@model Post
+@{
+    var catSlug = Model.Category?.Slug ?? "default";
+    var coverClass = "cover-" + catSlug;
+}
+<div class="aurora-card reveal">
+    <a asp-controller="Home" asp-action="Article" asp-route-slug="@Model.Slug" class="text-decoration-none">
+        <div class="cover-block @coverClass">
+            @await Html.PartialAsync("_CoverArt", Model)
+        </div>
+    </a>
+    <div class="p-3 p-lg-4 d-flex flex-column h-100">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge-aurora">@Model.Category?.Name</span>
+            @if (Model.ViewCount >= 800)
+            {
+                <span class="chip chip-hot">TRENDING</span>
+            }
+            else if ((DateTime.UtcNow - Model.CreatedAt).TotalDays <= 3)
+            {
+                <span class="chip chip-new"><i class="dot"></i>NEW</span>
+            }
+            <span class="text-muted-soft small"><i class="bi bi-eye me-1"></i>@Model.ViewCount.ToString("N0")</span>
+            <span class="text-muted-soft small"><i class="bi bi-heart me-1"></i>@Model.Likes.Count</span>
+        </div>
+        <h3 class="h5 mb-2">
+            <a asp-controller="Home" asp-action="Article" asp-route-slug="@Model.Slug" class="card-title-link text-decoration-none">@Model.Title</a>
+        </h3>
+        <p class="text-secondary small mb-3">@Model.Excerpt</p>
+        <div class="mt-auto d-flex align-items-center justify-content-between pt-2 divider-soft">
+            <a asp-controller="Profile" asp-action="Index" asp-route-id="@Model.AuthorId" class="d-flex align-items-center gap-2 text-decoration-none">
+                <span class="avatar-circle" style="width:26px;height:26px;font-size:0.7rem;background:@Model.Author?.AvatarColor">@(Model.Author?.DisplayName?.Substring(0,1) ?? "A")</span>
+                <span class="small text-secondary">@Model.Author?.DisplayName</span>
+                @await Html.PartialAsync("_VerifiedBadge", Model.Author)
+            </a>
+            <span class="small text-muted-soft">@Model.CreatedAt.ToString("MMM d")</span>
+        </div>
+    </div>
+</div>

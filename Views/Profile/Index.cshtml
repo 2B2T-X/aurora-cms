@@ -1,0 +1,64 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = Model.ProfileUser.DisplayName;
+}
+
+<div class="container py-4 py-lg-5">
+    <div class="glass-panel p-4 p-lg-5 mb-4 profile-header">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+            <span class="avatar-circle profile-avatar" style="background:@Model.ProfileUser.AvatarColor">
+                @Model.ProfileUser.DisplayName.Substring(0, 1).ToUpper()
+            </span>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h2 class="mb-0">@Model.ProfileUser.DisplayName</h2>
+                    @await Html.PartialAsync("_VerifiedBadge", Model.ProfileUser)
+                    <span class="badge-aurora">@Model.RoleLabel</span>
+                </div>
+                <div class="mb-2">
+                    @await Component.InvokeAsync("LeagueBadge", new { userId = Model.ProfileUser.Id })
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.ProfileUser.Bio))
+                {
+                    <p class="text-secondary mb-2" style="max-width:560px;">@Model.ProfileUser.Bio</p>
+                }
+                <div class="d-flex gap-4 small text-muted-soft">
+                    <span><strong class="text-primary">@Model.PublishedCount</strong> posts</span>
+                    <span><strong class="text-primary">@Model.FollowerCount</strong> followers</span>
+                    <span><strong class="text-primary">@Model.FollowingCount</strong> following</span>
+                </div>
+            </div>
+            @if (!Model.IsOwnProfile)
+            {
+                <form asp-controller="Profile" asp-action="ToggleFollow" asp-route-id="@Model.ProfileUser.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn @(Model.IsFollowing ? "btn-ghost" : "btn-aurora")">
+                        <i class="bi @(Model.IsFollowing ? "bi-person-check-fill" : "bi-person-plus")"></i>
+                        @(Model.IsFollowing ? "Following" : "Follow")
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <h5 class="mb-3">Published posts</h5>
+    @if (!Model.Posts.Any())
+    {
+        <div class="glass-panel empty-state">
+            <div class="empty-icon"><i class="bi bi-journal-x"></i></div>
+            <h5>No posts yet</h5>
+            <p class="mb-0">@Model.ProfileUser.DisplayName hasn't published anything yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var post in Model.Posts)
+            {
+                <div class="col-md-6 col-lg-4">
+                    @await Html.PartialAsync("_PostCard", post)
+                </div>
+            }
+        </div>
+    }
+</div>

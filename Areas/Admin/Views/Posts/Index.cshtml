@@ -1,0 +1,62 @@
+@model List<Post>
+@{
+    ViewData["Title"] = "Posts";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Posts</h2>
+        <p class="text-muted-soft mb-0">@Model.Count post@(Model.Count == 1 ? "" : "s") @(User.IsInRole("Admin") ? "across Aurora CMS" : "authored by you")</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Posts" asp-action="ChooseTemplate" class="btn btn-aurora"><i class="bi bi-plus-lg me-1"></i>New Post</a>
+</div>
+
+<div class="glass-panel p-4">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-journal-plus"></i></div>
+            <h5>No posts yet</h5>
+            <p>Create your first post to see it here.</p>
+            <a asp-area="Admin" asp-controller="Posts" asp-action="ChooseTemplate" class="btn btn-aurora">Write a post</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table admin-table mb-0 align-middle">
+                <thead>
+                    <tr><th>Title</th><th>Category</th><th>Author</th><th>Status</th><th>Views</th><th>Updated</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var post in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@post.Title</td>
+                            <td>@post.Category?.Name</td>
+                            <td>@post.Author?.DisplayName @await Html.PartialAsync("_VerifiedBadge", post.Author)</td>
+                            <td><span class="status-pill @(post.Status == PostStatus.Published ? "status-published" : "status-draft")">@post.Status</span></td>
+                            <td>@post.ViewCount.ToString("N0")</td>
+                            <td class="small">@post.UpdatedAt.ToString("MMM d, yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <form asp-area="Admin" asp-controller="Posts" asp-action="TogglePublish" asp-route-id="@post.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-ghost btn-sm" title="Toggle publish state">
+                                            <i class="bi @(post.Status == PostStatus.Published ? "bi-eye-slash" : "bi-broadcast")"></i>
+                                        </button>
+                                    </form>
+                                    <a asp-area="Admin" asp-controller="Posts" asp-action="Edit" asp-route-id="@post.Id" class="btn btn-ghost btn-sm"><i class="bi bi-pencil"></i></a>
+                                    <form asp-area="Admin" asp-controller="Posts" asp-action="Delete" asp-route-id="@post.Id" method="post" onsubmit="return confirm('Delete this post? This cannot be undone.');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger-soft btn-sm"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,6 @@
+@model PostFormViewModel
+@{
+    ViewData["Title"] = "New Post";
+}
+<h2 class="mb-4">New Post</h2>
+@await Html.PartialAsync("_PostForm", Model)

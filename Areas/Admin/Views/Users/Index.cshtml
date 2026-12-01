@@ -1,0 +1,71 @@
+@model List<AuroraCms.Areas.Admin.Controllers.UserRow>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Users</h2>
+        <p class="text-muted-soft mb-0">Grant the verified Author tick to trusted readers — same idea as a YouTube verified badge.</p>
+    </div>
+</div>
+
+<div class="glass-panel p-4">
+    <div class="table-responsive">
+        <table class="table admin-table mb-0 align-middle">
+            <thead>
+                <tr><th>User</th><th>Email</th><th>Role</th><th>Posts</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar-circle" style="width:30px;height:30px;font-size:0.75rem;background:@row.User.AvatarColor">@(row.User.DisplayName?.Substring(0,1) ?? "U")</span>
+                                <span class="fw-semibold">@row.User.DisplayName</span>
+                                @await Html.PartialAsync("_VerifiedBadge", row.User)
+                            </div>
+                        </td>
+                        <td class="small">@row.User.Email</td>
+                        <td>
+                            @if (row.IsAdmin)
+                            {
+                                <span class="status-pill status-published">Admin</span>
+                            }
+                            else if (row.IsAuthor)
+                            {
+                                <span class="status-pill status-published">Author</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill status-draft">Reader</span>
+                            }
+                        </td>
+                        <td>@row.PostCount</td>
+                        <td class="text-end">
+                            @if (row.IsAdmin)
+                            {
+                                <span class="text-muted-soft small">—</span>
+                            }
+                            else if (row.IsAuthor)
+                            {
+                                <form asp-area="Admin" asp-controller="Users" asp-action="Revoke" asp-route-id="@row.User.Id" method="post" onsubmit="return confirm('Revoke this user\u2019s Author access?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger-soft btn-sm"><i class="bi bi-patch-minus me-1"></i>Revoke</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-area="Admin" asp-controller="Users" asp-action="Promote" asp-route-id="@row.User.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-aurora btn-sm"><i class="bi bi-patch-check me-1"></i>Verify as Author</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

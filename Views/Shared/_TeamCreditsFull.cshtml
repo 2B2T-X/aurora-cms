@@ -1,0 +1,62 @@
+@using AuroraCms.Utils
+<div class="team-credits">
+    <div class="text-center mb-4">
+        <h4 class="mb-2">Built &amp; Maintained By</h4>
+        <div class="team-underline mx-auto"></div>
+    </div>
+
+    <div class="d-flex justify-content-center mb-4">
+        <div class="team-card team-card-supervisor text-center">
+            @if (!string.IsNullOrWhiteSpace(TeamInfo.Supervisor.PhotoUrl))
+            {
+                <img src="@TeamInfo.Supervisor.PhotoUrl" alt="@TeamInfo.Supervisor.Name" class="team-avatar-img" />
+            }
+            else
+            {
+                <div class="team-avatar-fallback" style="background:@TeamInfo.Supervisor.AvatarColor">
+                    @TeamInfo.Supervisor.Name.Substring(0,1)
+                </div>
+            }
+            <div class="fw-bold mt-3">@TeamInfo.Supervisor.Name</div>
+            <div class="team-role team-role-advisor">@TeamInfo.Supervisor.Role.ToUpper()</div>
+        </div>
+    </div>
+
+    <div class="team-grid">
+        @foreach (var member in TeamInfo.Members)
+        {
+            <div class="team-card text-center">
+                @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                {
+                    <img src="@member.PhotoUrl" alt="@member.Name" class="team-avatar-img" />
+                }
+                else
+                {
+                    <div class="team-avatar-fallback" style="background:@member.AvatarColor">
+                        @member.Name.Substring(0,1)
+                    </div>
+                }
+                <div class="fw-bold mt-3">@member.Name</div>
+                @if (!string.IsNullOrWhiteSpace(member.RollNumber))
+                {
+                    <div class="small text-muted-soft">@member.RollNumber</div>
+                }
+                <div class="team-role">@member.Role.ToUpper()</div>
+
+                @if (!string.IsNullOrWhiteSpace(member.LinkedInUrl) || !string.IsNullOrWhiteSpace(member.GitHubUrl))
+                {
+                    <div class="d-flex justify-content-center gap-2 mt-3">
+                        @if (!string.IsNullOrWhiteSpace(member.LinkedInUrl))
+                        {
+                            <a href="@member.LinkedInUrl" target="_blank" rel="noopener" class="team-icon-btn"><i class="bi bi-linkedin"></i></a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(member.GitHubUrl))
+                        {
+                            <a href="@member.GitHubUrl" target="_blank" rel="noopener" class="team-icon-btn"><i class="bi bi-github"></i></a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

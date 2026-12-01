@@ -1,0 +1,126 @@
+@model ArticleViewModel
+@{
+    ViewData["Title"] = Model.Post.Title;
+    var catSlug = Model.Post.Category?.Slug ?? "default";
+}
+
+<div class="cover-block cover-lg cover-@catSlug">
+    @await Html.PartialAsync("_CoverArt", Model.Post)
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <a asp-controller="Home" asp-action="Index" asp-route-category="@catSlug" class="badge-aurora mb-3 d-inline-block text-decoration-none">@Model.Post.Category?.Name</a>
+            <h1 class="display-6 fw-bold mb-3">@Model.Post.Title</h1>
+
+            <div class="d-flex align-items-center flex-wrap gap-3 mb-4 pb-4 divider-soft">
+                <a asp-controller="Profile" asp-action="Index" asp-route-id="@Model.Post.AuthorId" class="text-decoration-none d-flex align-items-center gap-3 me-auto">
+                    <span class="avatar-circle" style="background:@Model.Post.Author?.AvatarColor">@(Model.Post.Author?.DisplayName?.Substring(0,1) ?? "A")</span>
+                    <div>
+                        <div class="fw-semibold text-primary">@Model.Post.Author?.DisplayName @await Html.PartialAsync("_VerifiedBadge", Model.Post.Author)</div>
+                        <div class="text-muted-soft small">@Model.Post.CreatedAt.ToString("MMMM d, yyyy") · @Model.Post.ViewCount.ToString("N0") views</div>
+                    </div>
+                </a>
+                <span class="d-none d-sm-inline-block">@await Component.InvokeAsync("LeagueBadge", new { userId = Model.Post.AuthorId, small = true })</span>
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <form asp-controller="Home" asp-action="ToggleLike" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="postId" value="@Model.Post.Id" />
+                        <input type="hidden" name="slug" value="@Model.Post.Slug" />
+                        <button type="submit" class="btn @(Model.IsLikedByCurrentUser ? "btn-aurora" : "btn-ghost") btn-sm like-btn @(Model.IsLikedByCurrentUser ? "liked" : "")">
+                            <i class="bi @(Model.IsLikedByCurrentUser ? "bi-heart-fill" : "bi-heart") me-1"></i>@Model.Post.Likes.Count
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Article", new { slug = Model.Post.Slug })" class="btn btn-ghost btn-sm">
+                        <i class="bi bi-heart me-1"></i>@Model.Post.Likes.Count
+                    </a>
+                }
+
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-link title="Copy link to this article">
+                    <i class="bi bi-share me-1"></i>Share
+                </button>
+            </div>
+
+            <div class="article-prose">
+                @ContentFormatter.Format(Model.Post.Content)
+            </div>
+
+            @if (Model.Post.PostTags.Any())
+            {
+                <div class="d-flex flex-wrap gap-2 mt-4 mb-5">
+                    @foreach (var pt in Model.Post.PostTags)
+                    {
+                        <a class="badge-tag" asp-controller="Home" asp-action="Index" asp-route-q="@pt.Tag.Name">#@pt.Tag.Name</a>
+                    }
+                </div>
+            }
+
+            <div class="glass-panel p-4 p-lg-5 mt-4">
+                <h5 class="mb-4"><i class="bi bi-chat-left-text me-2"></i>@Model.ApprovedComments.Count Comment@(Model.ApprovedComments.Count == 1 ? "" : "s")</h5>
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <form asp-controller="Home" asp-action="AddComment" method="post" class="mb-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="postId" value="@Model.Post.Id" />
+                        <input type="hidden" name="slug" value="@Model.Post.Slug" />
+                        <textarea name="content" class="form-control mb-2" rows="3" placeholder="Share your thoughts…" required></textarea>
+                        <button type="submit" class="btn btn-aurora btn-sm">Post comment</button>
+                        <span class="small text-muted-soft ms-2">Comments are reviewed before they appear publicly.</span>
+                    </form>
+                }
+                else
+                {
+                    <div class="p-3 mb-4 rounded" style="background:rgba(99,102,241,0.07);">
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Article", new { slug = Model.Post.Slug })">Log in</a> to join the conversation.
+                    </div>
+                }
+
+                @if (!Model.ApprovedComments.Any())
+                {
+                    <p class="text-muted-soft mb-0">No comments yet — be the first to share your thoughts.</p>
+                }
+                else
+                {
+                    foreach (var comment in Model.ApprovedComments)
+                    {
+                        <div class="comment-item d-flex gap-3">
+                            <span class="avatar-circle" style="background:@comment.Author?.AvatarColor">@(comment.Author?.DisplayName?.Substring(0,1) ?? "R")</span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="fw-semibold small">@comment.Author?.DisplayName</span>
+                                    @await Html.PartialAsync("_VerifiedBadge", comment.Author)
+                                    <span class="text-muted-soft small">@comment.CreatedAt.ToString("MMM d, yyyy")</span>
+                                </div>
+                                <p class="mb-0 text-secondary small">@comment.Content</p>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (Model.RelatedPosts.Any())
+            {
+                <div class="mt-5">
+                    <h5 class="mb-4">More in @Model.Post.Category?.Name</h5>
+                    <div class="row g-4">
+                        @foreach (var rp in Model.RelatedPosts)
+                        {
+                            <div class="col-md-4">
+                                @await Html.PartialAsync("_PostCard", rp)
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

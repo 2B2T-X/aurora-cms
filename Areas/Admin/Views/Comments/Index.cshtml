@@ -1,0 +1,57 @@
+@model List<Comment>
+@{
+    ViewData["Title"] = "Comments";
+    var filter = ViewBag.Filter as string ?? "pending";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Comments</h2>
+    <div class="btn-group">
+        <a class="btn btn-sm @(filter == "pending" ? "btn-aurora" : "btn-ghost")" asp-area="Admin" asp-controller="Comments" asp-action="Index" asp-route-filter="pending">Pending</a>
+        <a class="btn btn-sm @(filter == "approved" ? "btn-aurora" : "btn-ghost")" asp-area="Admin" asp-controller="Comments" asp-action="Index" asp-route-filter="approved">Approved</a>
+        <a class="btn btn-sm @(filter == "all" ? "btn-aurora" : "btn-ghost")" asp-area="Admin" asp-controller="Comments" asp-action="Index" asp-route-filter="all">All</a>
+    </div>
+</div>
+
+<div class="glass-panel p-4">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-emoji-smile"></i></div>
+            <h5>All clear</h5>
+            <p class="mb-0">Nothing to moderate here right now.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var comment in Model)
+        {
+            <div class="comment-item d-flex gap-3">
+                <span class="avatar-circle" style="background:@comment.Author?.AvatarColor">@(comment.Author?.DisplayName?.Substring(0,1) ?? "R")</span>
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                        <span class="fw-semibold small">@comment.Author?.DisplayName</span> @await Html.PartialAsync("_VerifiedBadge", comment.Author)
+                        <span class="text-muted-soft small">on</span>
+                        <a class="small" asp-area="" asp-controller="Home" asp-action="Article" asp-route-slug="@comment.Post?.Slug">@comment.Post?.Title</a>
+                        <span class="status-pill @(comment.IsApproved ? "status-published" : "status-draft") ms-auto">@(comment.IsApproved ? "Approved" : "Pending")</span>
+                    </div>
+                    <p class="mb-2 text-secondary small">@comment.Content</p>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted-soft small me-2">@comment.CreatedAt.ToString("MMM d, yyyy")</span>
+                        @if (!comment.IsApproved)
+                        {
+                            <form asp-area="Admin" asp-controller="Comments" asp-action="Approve" asp-route-id="@comment.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-ghost btn-sm"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                            </form>
+                        }
+                        <form asp-area="Admin" asp-controller="Comments" asp-action="Reject" asp-route-id="@comment.Id" method="post" onsubmit="return confirm('Remove this comment?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger-soft btn-sm"><i class="bi bi-trash me-1"></i>Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

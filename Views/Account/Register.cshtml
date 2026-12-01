@@ -1,0 +1,41 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Sign up";
+}
+<div class="auth-shell">
+    <div class="glass-panel auth-card">
+        <div class="text-center mb-4">
+            <div class="brand-mark d-inline-block mb-1">AURORA</div>
+            <p class="text-muted-soft small mb-0">Create a reader account to comment on articles.</p>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger glass-panel border-0 small"></div>
+
+        <form asp-controller="Account" asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label" asp-for="DisplayName">Display name</label>
+                <input asp-for="DisplayName" class="form-control" placeholder="Jane Doe" />
+                <span asp-validation-for="DisplayName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Email">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Password">Password</label>
+                <input asp-for="Password" class="form-control" placeholder="At least 6 characters" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" asp-for="ConfirmPassword">Confirm password</label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-aurora w-100">Create account</button>
+        </form>
+
+        <p class="small text-center mt-4 mb-0">Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a></p>
+    </div>
+</div>

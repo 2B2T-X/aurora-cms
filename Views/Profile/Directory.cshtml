@@ -1,0 +1,40 @@
+@model List<DirectoryRow>
+@{
+    ViewData["Title"] = "Authors";
+}
+
+<div class="container py-4 py-lg-5">
+    <div class="mb-4">
+        <h2 class="mb-1">Authors on Aurora</h2>
+        <p class="text-muted-soft mb-0">@Model.Count account@(Model.Count == 1 ? "" : "s") registered — tap into any profile to read their posts, follow, or comment.</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var row in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Profile" asp-action="Index" asp-route-id="@row.User.Id" class="text-decoration-none">
+                    <div class="glass-panel p-4 h-100 directory-card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="avatar-circle" style="width:48px;height:48px;font-size:1.1rem;background:@row.User.AvatarColor">
+                                @row.User.DisplayName.Substring(0, 1).ToUpper()
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-primary d-flex align-items-center gap-1">
+                                    @row.User.DisplayName
+                                    @await Html.PartialAsync("_VerifiedBadge", row.User)
+                                </div>
+                                <div class="small text-muted-soft">@row.RoleLabel</div>
+                            </div>
+                        </div>
+                        @await Component.InvokeAsync("LeagueBadge", new { userId = row.User.Id, small = true })
+                        <div class="d-flex gap-3 small text-muted-soft mt-3">
+                            <span>@row.PublishedCount posts</span>
+                            <span>@row.FollowerCount followers</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>
